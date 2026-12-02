@@ -48,6 +48,7 @@ def calc_path(wp_d: dict, path_s: str, starting_node: chr) -> int:
 
 
 def calc_longest_path(wp_d: dict, path_s: str, starting_node: chr) -> int:
+    wayp_len = len(wp_d.keys())
     dist = 0
     p = [wp_d[c] for c in path_s]
 
@@ -56,7 +57,7 @@ def calc_longest_path(wp_d: dict, path_s: str, starting_node: chr) -> int:
     while len(p) > 0:
         test_p = here
         while test_p not in p:
-            test_p = ((test_p + 5) % 6)
+            test_p = ((test_p + wayp_len - 1) % wayp_len)
         dist += seg_distance_by_int(here, test_p, len(wp_d.keys()))
         here = p.pop(p.index(test_p))
 
