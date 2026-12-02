@@ -28,12 +28,13 @@ def wp_int_dict(unique_waypoints_s) -> dict:
     return wp_dict
 
 
-def seg_distance(a, b, waypoints: dict):
-    wrap_b = waypoints[b]
-    if waypoints[b] <= waypoints[a]:
-        wrap_b += len(waypoints.keys())
+def seg_distance_by_int(a: int, b: int, waypoint_len: int):
+    wrap_b = b if b > a else b + waypoint_len
+    return wrap_b - a
 
-    return wrap_b - waypoints[a]
+
+def seg_distance(a, b, waypoints: dict):
+    return seg_distance_by_int(waypoints[a], waypoints[b], len(waypoints.keys()))
 
 
 def calc_path(wp_d: dict, path_s: str, starting_node: chr) -> int:
@@ -42,6 +43,22 @@ def calc_path(wp_d: dict, path_s: str, starting_node: chr) -> int:
 
     for i in range(1,len(p)):
         dist += seg_distance(p[i-1], p[i], wp_d)
+
+    return dist
+
+
+def calc_longest_path(wp_d: dict, path_s: str, starting_node: chr) -> int:
+    dist = 0
+    p = [wp_d[c] for c in path_s]
+
+    here = wp_d[starting_node]
+
+    while len(p) > 0:
+        test_p = here
+        while test_p not in p:
+            test_p = ((test_p + 5) % 6)
+        dist += seg_distance_by_int(here, test_p, len(wp_d.keys()))
+        here = p.pop(p.index(test_p))
 
     return dist
 
@@ -63,4 +80,16 @@ for line in load_input('puzzle_input.txt'):
     dist = calc_path(wp_d, line, 'r')
     print("Puzzle distance:", dist)
 
+print()
+print("=====================")
+print()
 
+for line in load_input('test_input2.txt'):
+    dist = calc_longest_path(wp_d, line, 'r')
+    print("Test 2 distance:", dist)
+
+print()
+
+for line in load_input('puzzle_input.txt'):
+    dist = calc_longest_path(wp_d, line, 'r')
+    print("Puzzle 2 distance:", dist)
