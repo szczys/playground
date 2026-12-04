@@ -36,5 +36,13 @@ def sum_barcodes(filename: str, msg: str):
         total += smallest_pattern(row)
     print(msg, total)
 
+def sum_all_lines(filename: str, msg:str):
+    in_data = load_input(filename)
+    cat_s = ''.join(in_data)
+    print(msg, smallest_pattern(cat_s))
+
+
 sum_barcodes('test_input.txt', "Test patterns total:")
 sum_barcodes('puzzle_input.txt', "Puzzle paterns total:")
+sum_all_lines('test_input2.txt', "Long Test Barcode:")
+sum_all_lines('puzzle_input.txt', "Long Puzzle Barcode:")
