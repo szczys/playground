@@ -1,6 +1,5 @@
 import sys
 from functools import partial
-from itertools import product
 
 sys.setrecursionlimit(10000)
 
@@ -81,22 +80,27 @@ def recurse_buttons(solutions: list, buttons: Buttons, disp_val: int, depth: int
 
     for i in range(len(buttons.buttons)):
         new_val = buttons.buttons[i](disp_val)
-        if (new_val > 9999):
-            print(i, disp_val)
+
         if new_val not in solutions:
-            # print(new_val)
             solutions.append(new_val)
-            recurse_buttons(solutions, buttons, new_val, depth + 1)
+
+        elif buttons.depth_limit < 0:
+            # When buttons are unlimited we can prune values already recorded
+            continue
+
+        recurse_buttons(solutions, buttons, new_val, depth + 1)
+
 
 def sum_combinations_of_n_buttons(filename: str, button_limit: int) -> int:
     '''
     Puzzle 2 flow
     1. store 0
-    2. create one instance for each button with input display value
+    2a. Check if we are bounded and stop if bounding reached
+    2b. Create one instance for each button with input display value
     3. press one button for each instance
-    4. weed any instances that have a value in the store
-    5. if no new values, we've finished
-    5. store new values
+    4. If the value is a new one, record it
+    5a. If number of button presses is unbounded, we can stop here
+    5b. If number of button presses is bounded, we need to keep going until limit is reached.
     6. go to 2 with each new value
     '''
 
@@ -106,87 +110,7 @@ def sum_combinations_of_n_buttons(filename: str, button_limit: int) -> int:
     return sum(solutions)
 
 
-class Microwave:
-    def __init__(self, buttons_s: str):
-        self.display_reset()
-        self.buttons = buttons_s
-        self.parse_buttons(self.buttons)
-
-    def __str__(self):
-        return str(self.display)
-
-    def display_reset(self):
-        self.display = 0
-
-    def run_iterations(self, num, debug=False):
-        perms = []
-        for i in range(1, num + 1):
-            perms += list(product(range(len(self.btn_func_l)), repeat=i))
-
-        solutions = {}
-        for p in perms:
-            self.display_reset()
-            for i in p:
-                self.btn_func_l[i]()
-            if self.display not in solutions:
-                solutions[self.display] = p
-        if debug:
-            for i in sorted(solutions):
-                print(i, solutions[i])
-        print("Total:", sum(solutions))
-
-
-    def get_button_function(self, btn_s: str):
-        if btn_s == '[oct]':
-            return partial(self.oct)
-        if btn_s == '[bksp]':
-            return partial(self.shift_r)
-
-        b = btn_s.strip('[]')
-
-        if b[0] == '*':
-            return partial(self.prod, int(b[1:]))
-        if b[0] == '/':
-            return partial(self.div, int(b[1:]))
-        if '->' in b:
-            vals = [int(x) for x in b.split('->')]
-            return partial(self.substitute, vals[0], vals[1])
-        return partial(self.shift_l, int(b))
-
-    def parse_buttons(self, buttons_s: str):
-        self.btn_func_l = []
-        for b in buttons_s.split(' '):
-            self.btn_func_l.append(self.get_button_function(b))
-
-
-    def shift_l(self, val):
-        shift_s = str(self.display) + str(val)
-        self.display = int(shift_s.lstrip('0'))
-
-    def shift_r(self):
-        sft_val = str(self.display)[:-1]
-        self.display = int(sft_val) if sft_val != '' else 0
-
-    def prod(self, val):
-        self.display *= val
-
-    def div(self, val):
-        self.display = int(self.display / val)
-
-    def substitute(self, a, b):
-        sub_s = str(self.display)
-        sub_l = [x if x != str(a) else str(b) for x in sub_s]
-        self.display = int(''.join(sub_l))
-
-    def oct(self):
-        self.display = int(oct(self.display)[2:])
-
-
-t = Microwave(load_input('test_input.txt'))
-t.run_iterations(3)
-
-p = Microwave(load_input('puzzle_input.txt'))
-p.run_iterations(3)
-
+print("3-button limit (test):", sum_combinations_of_n_buttons('test_input.txt', 3))
+print("3-button limit (puzzle):", sum_combinations_of_n_buttons('puzzle_input.txt', 3))
 print("No button limit (test):", sum_combinations_of_n_buttons('test_input.txt', -1))
 print("No button limit (puzzle):", sum_combinations_of_n_buttons('puzzle_input.txt', -1))
