@@ -163,6 +163,25 @@ def find_center(node_l: list):
     #return answer
     return middle_x
 
+def find_coords(node_l: list, n: int):
+    x = 0
+    left = node_l[node_l.index(n)].n[LEFT]
+    while left is not None:
+        left = node_l[node_l.index(left)].n[LEFT]
+        x += 1
+
+    y = 0
+    top = node_l[node_l.index(n)].n[TOP]
+    while top is not None:
+        top = node_l[node_l.index(top)].n[TOP]
+        y += 1
+
+    return (x, y)
+
+
+
+
+
 def build_matrix(filename: str):
     test_input = load_input(filename)
 
@@ -192,6 +211,11 @@ def build_matrix(filename: str):
         process_neighbors(test_input, node_l, next.id)
 
     find_center(node_l)
+    for i in [1,2,3,7]:
+        print(i, find_coords(node_l, i))
+    if 2026 in node_l:
+        p = find_coords(node_l, 2026)
+        print(2026, p)
 
 
 build_matrix('test_input.txt')
